@@ -1,0 +1,34 @@
+:root{ --acc-a:#7B2233; --acc-b:#4A1E5C; --acc-text:#A66FD9; --ember:#6B2E7A; }
+
+.eyebrow .dot{ width:8px; height:8px; background:linear-gradient(135deg,var(--acc-a),var(--acc-b));
+  box-shadow:0 0 0 0 rgba(166,111,217,0.55); animation:pulseG2 2.6s infinite; }
+@keyframes pulseG2{
+  0%{ box-shadow:0 0 0 0 rgba(166,111,217,0.5), 0 0 12px rgba(123,34,51,0.9); }
+  70%{ box-shadow:0 0 0 10px rgba(166,111,217,0), 0 0 12px rgba(123,34,51,0.9); }
+  100%{ box-shadow:0 0 0 0 rgba(166,111,217,0), 0 0 12px rgba(123,34,51,0.9); }
+}
+.sec-label{ background:linear-gradient(90deg,var(--acc-text),var(--acc-a)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.tc{ color:var(--acc-text); }
+.tl-now{ color:var(--acc-text); } .tl-now::before{ background:linear-gradient(135deg,var(--acc-a),var(--acc-b)); }
+.nav a::after{ background:linear-gradient(90deg,var(--acc-a),var(--acc-b)); }
+.btn--solid:hover{ background:linear-gradient(100deg,var(--acc-a),var(--acc-b)); border-color:transparent; color:#F3E9FA; }
+a.contact-card:hover strong{ color:var(--acc-text); }
+a.contact-card:hover{ border-color:rgba(166,111,217,0.5); }
+.hero-foot{ border-top:1px solid rgba(166,111,217,0.22); }
+
+.hero-bg{ background:
+  radial-gradient(58% 52% at 80% 16%, rgba(74,30,92,0.72) 0%, rgba(98,32,74,0.40) 30%, rgba(123,34,51,0.34) 52%, rgba(10,9,8,0) 76%),
+  radial-gradient(95% 80% at 4% 4%, rgba(123,34,51,0.60) 0%, rgba(74,26,34,0.22) 44%, rgba(10,9,8,0) 72%),
+  linear-gradient(168deg,#170F17 0%, #0E0B0F 46%, #0A0908 100%); }
+.hero-bg::after{ background:
+  radial-gradient(120% 80% at 15% 20%, rgba(10,9,8,0.02) 0%, rgba(10,9,8,0.34) 68%, #0A0908 100%),
+  linear-gradient(to top, #0A0908 2%, rgba(10,9,8,0.06) 48%, rgba(10,9,8,0.10) 100%); }
+
+.portrait-frame img{ filter:none; }
+.portrait-frame{ box-shadow:0 40px 120px -45px #000,
+  0 0 0 1px rgba(166,111,217,0.22) inset,
+  0 0 85px -8px rgba(74,30,92,0.90),
+  0 0 175px 6px rgba(123,34,51,0.30); }
+.work-folder{ background:
+  radial-gradient(70% 120% at 100% 0%, rgba(74,30,92,0.35) 0%, rgba(123,34,51,0.12) 42%, rgba(10,9,8,0) 70%),
+  linear-gradient(150deg, rgba(247,242,232,0.035) 0%, rgba(10,9,8,0) 58%); }
