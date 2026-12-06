@@ -280,3 +280,93 @@
     }, 1000 / fps);
   }
 })();
+
+
+/* ============================================================
+   Stats row + experience timeline, read from assets/js/site-data.js
+   Anything missing from the data is simply not drawn, so the page
+   still reads correctly with one stat or no timeline.
+   ============================================================ */
+(function () {
+  "use strict";
+
+  var data = window.SITE || {};
+
+  var statsEl = document.getElementById("stats");
+  if (statsEl && Array.isArray(data.stats)) {
+    data.stats.forEach(function (st) {
+      if (!st || !st.value) return;
+      var cell = document.createElement("div");
+      cell.className = "stat";
+
+      var v = document.createElement("span");
+      v.className = "stat-value";
+      v.appendChild(document.createTextNode(String(st.value)));
+      if (st.suffix) {
+        var em = document.createElement("em");
+        em.textContent = st.suffix;
+        v.appendChild(em);
+      }
+      cell.appendChild(v);
+
+      if (st.label) {
+        var l = document.createElement("span");
+        l.className = "stat-label";
+        l.textContent = st.label;
+        cell.appendChild(l);
+      }
+      statsEl.appendChild(cell);
+    });
+    if (!statsEl.children.length) statsEl.style.display = "none";
+  }
+
+  var tl = document.getElementById("timeline");
+  if (tl && Array.isArray(data.experience)) {
+    data.experience.forEach(function (job) {
+      if (!job || (!job.role && !job.org)) return;
+
+      var li = document.createElement("li");
+
+      var per = document.createElement("span");
+      per.className = "tl-period";
+      per.innerHTML = job.period || "";
+      li.appendChild(per);
+
+      var body = document.createElement("div");
+      body.className = "tl-body";
+
+      var role = document.createElement("span");
+      role.className = "tl-role";
+      role.innerHTML = job.role || "";
+
+      if (job.current) {
+        var now = document.createElement("span");
+        now.className = "tl-now";
+        now.textContent = "Now";
+        role.appendChild(now);
+      }
+      body.appendChild(role);
+
+      if (job.org) {
+        var org = document.createElement("span");
+        org.className = "tl-org";
+        org.innerHTML = job.org;
+        body.appendChild(org);
+      }
+
+      if (job.note) {
+        var note = document.createElement("p");
+        note.className = "tl-note";
+        note.innerHTML = job.note;
+        body.appendChild(note);
+      }
+
+      li.appendChild(body);
+      tl.appendChild(li);
+    });
+    if (!tl.children.length) {
+      var sec = document.getElementById("experience");
+      if (sec) sec.style.display = "none";
+    }
+  }
+})();
