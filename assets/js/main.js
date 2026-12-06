@@ -228,34 +228,6 @@
   }
 
   /* ---------------------------------------------------------
-     4. Reveal on scroll
-     --------------------------------------------------------- */
-  var revealTargets = document.querySelectorAll(
-    ".sec-head, .tile, .about-grid, .services, .contact-inner, .work-hint"
-  );
-  revealTargets.forEach(function (n) { n.setAttribute("data-reveal", ""); });
-
-  if ("IntersectionObserver" in window && !prefersReduced) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-in");
-          io.unobserve(entry.target);
-        }
-      });
-    }, { rootMargin: "0px 0px -6% 0px", threshold: 0.04 });
-
-    revealTargets.forEach(function (n) { io.observe(n); });
-
-    /* safety net: anything still hidden after a while is shown */
-    setTimeout(function () {
-      revealTargets.forEach(function (n) { n.classList.add("is-in"); });
-    }, 6000);
-  } else {
-    revealTargets.forEach(function (n) { n.classList.add("is-in"); });
-  }
-
-  /* ---------------------------------------------------------
      5. Marquee — duplicate the track so the loop is seamless
      --------------------------------------------------------- */
   var track = document.getElementById("marqueeTrack");
@@ -369,4 +341,90 @@
       if (sec) sec.style.display = "none";
     }
   }
+})();
+
+/* ============================================================
+   Motion — every element reveals as it enters the viewport.
+   One system: same distance, same easing, staggered inside each
+   group so a section reads as one move rather than random pops.
+   ============================================================ */
+(function () {
+  "use strict";
+
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var SEL = [
+    ".hero-chips li", ".eyebrow", ".hero-title span", ".hero-sub", ".hero-actions .btn",
+    ".portrait", ".portrait-cap", ".stat", ".hero-foot > *",
+    ".marquee", ".tools-label", ".tool",
+    ".sec-label", ".sec-title", ".sec-note", ".frames-head > *",
+    ".work-card", ".work-note", ".work-folder > *",
+    ".about-title", ".about-body p", ".facts li",
+    ".timeline li", ".service",
+    ".contact-title", ".contact-copy", ".contact-card",
+    ".site-foot > *"
+  ].join(",");
+
+  function countUp(nodes) {
+    nodes.forEach(function (v) {
+      if (!v || v.dataset.counted || v.children.length) return;
+      var raw = v.textContent.trim();
+      var m = raw.match(/^([0-9]+(?:\.[0-9]+)?)/);
+      if (!m) return;                        /* "AR / EN" is left alone */
+      v.dataset.counted = "1";
+      var target = parseFloat(m[1]);
+      var dec = (m[1].split(".")[1] || "").length;
+      var tail = raw.slice(m[1].length);
+      var t0 = performance.now(), dur = 1100;
+      function step(now) {
+        var p = Math.min(1, (now - t0) / dur);
+        var e = 1 - Math.pow(1 - p, 3);
+        v.textContent = (target * e).toFixed(dec) + tail;
+        if (p < 1) requestAnimationFrame(step);
+        else v.textContent = target.toFixed(dec) + tail;
+      }
+      requestAnimationFrame(step);
+    });
+  }
+
+  function init() {
+    var els = [].slice.call(document.querySelectorAll(SEL));
+    var seen = new Map();
+
+    els.forEach(function (n) {
+      n.setAttribute("data-rv", "");
+      var k = n.parentNode;
+      var i = seen.get(k) || 0;
+      seen.set(k, i + 1);
+      n.style.setProperty("--rv-d", Math.min(i, 6) * 55 + "ms");
+    });
+
+    if (reduce || !("IntersectionObserver" in window)) {
+      els.forEach(function (n) { n.classList.add("is-in"); });
+      countUp([].slice.call(document.querySelectorAll(".stat-value")));
+      return;
+    }
+
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-in");
+        if (entry.target.classList.contains("stat")) {
+          countUp([entry.target.querySelector(".stat-value")]);
+        }
+        io.unobserve(entry.target);
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
+
+    els.forEach(function (n) { io.observe(n); });
+
+    /* safety net: nothing stays invisible if the observer never fires */
+    setTimeout(function () {
+      els.forEach(function (n) { n.classList.add("is-in"); });
+      countUp([].slice.call(document.querySelectorAll(".stat-value")));
+    }, 5000);
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
 })();
