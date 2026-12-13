@@ -1,0 +1,196 @@
+/* ============================================================================
+   BRANDS  —  the client logo slider
+   The list of brands lives in assets/js/brands-data.js. Nothing here needs
+   touching to add or remove one.
+   ========================================================================== */
+
+.brands{
+  position:relative;
+  padding:86px 0 74px;
+  border-top:1px solid var(--line);
+  background:
+    radial-gradient(90% 130% at 50% 0%, rgba(74,30,92,.34) 0%, rgba(12,12,12,0) 64%),
+    var(--ink);
+  overflow:hidden;
+}
+
+.brands-head{
+  max-width:var(--maxw);
+  margin:0 auto 34px;
+  padding:0 40px;
+  display:grid;
+  grid-template-columns:1fr 340px;
+  gap:40px;
+  align-items:end;
+}
+.brands-head .eyebrow{ margin-bottom:10px; }
+.brands-head .display{ text-align:left; }
+.brands-note{
+  margin:0 0 8px;
+  font-size:14px;
+  line-height:1.6;
+  color:var(--dim);
+  text-align:right;
+}
+
+/* ---------- the rail ------------------------------------------------------- */
+.brands-rail{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  opacity:0;
+  transform:translateY(16px);
+  transition:opacity .8s var(--ease), transform .8s var(--ease);
+  -webkit-mask-image:linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%);
+  mask-image:linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%);
+}
+.brands-rail.is-in{ opacity:1; transform:none; }
+
+.brands-row{
+  display:flex;
+  width:max-content;
+  will-change:transform;
+}
+.brands-track{ display:flex; align-items:center; flex:none; }
+
+/* ---------- one logo ------------------------------------------------------- */
+.brand-item{
+  --brand:#C08BF0;
+  position:relative;
+  isolation:isolate;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  min-width:186px;
+  height:104px;
+  padding:0 34px;
+  border:0;
+  background:none;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .55s var(--ease);
+}
+
+/* soft pool of the brand colour behind the mark */
+.brand-item::before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:10px 6px;
+  border-radius:20px;
+  background:radial-gradient(58% 120% at 50% 52%, var(--brand) 0%, rgba(0,0,0,0) 72%);
+  filter:blur(12px);
+  opacity:0;
+  transition:opacity .5s var(--ease);
+}
+
+.brand-art{
+  position:relative;
+  z-index:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  height:62px;
+  transition:transform .55s var(--ease);
+}
+
+/* Arabic names: connected script, so no tracking and a font that has the glyphs */
+.brand-word.is-ar{
+  font-size:23px;
+  letter-spacing:0;
+  direction:rtl;
+}
+
+/* --- state: hover, keyboard focus, or tapped ------------------------------ */
+.brand-item:hover,
+.brand-item:focus-visible,
+.brand-item.is-on{ transform:translateY(-3px); }
+.brand-item:hover::before,
+.brand-item:focus-visible::before,
+.brand-item.is-on::before{ opacity:.17; }
+.brand-item:hover .brand-art,
+.brand-item:focus-visible .brand-art,
+.brand-item.is-on .brand-art{ transform:scale(1.05); }
+.brand-item:focus-visible{ outline:none; }
+.brand-item:focus-visible .brand-art{
+  outline:1px solid rgba(243,244,238,.28);
+  outline-offset:10px;
+  border-radius:6px;
+}
+
+/* --- the three ways a logo can be drawn ---------------------------------- */
+
+/* 1. a wordmark in the site's own type */
+.brand-word{
+  font-family:var(--font-body);
+  font-weight:600;
+  font-size:18px;
+  letter-spacing:.17em;
+  text-transform:uppercase;
+  color:rgba(243,244,238,.40);
+  white-space:nowrap;
+  transition:color .5s var(--ease), text-shadow .5s var(--ease);
+}
+.brand-item:hover .brand-word,
+.brand-item:focus-visible .brand-word,
+.brand-item.is-on .brand-word{
+  color:var(--brand);
+  text-shadow:0 0 26px rgba(255,255,255,.16);
+}
+
+/* 2. a one-colour logo file, filled with the brand colour (tint:true) */
+.brand-art-mask{
+  display:block;
+  width:var(--w,160px);
+  height:var(--h,62px);
+  background-color:rgba(243,244,238,.42);
+  -webkit-mask-image:var(--logo);
+  mask-image:var(--logo);
+  -webkit-mask-repeat:no-repeat;  mask-repeat:no-repeat;
+  -webkit-mask-position:center;   mask-position:center;
+  -webkit-mask-size:contain;      mask-size:contain;
+  transition:background-color .5s var(--ease);
+}
+.brand-item:hover .brand-art-mask,
+.brand-item:focus-visible .brand-art-mask,
+.brand-item.is-on .brand-art-mask{ background-color:var(--brand); }
+
+/* 3. a full-colour logo file: grey and dim until you touch it */
+.brand-art img{
+  display:block;
+  height:var(--h,54px);
+  width:auto;
+  max-width:var(--maxw,220px);
+  object-fit:contain;
+  filter:grayscale(1) brightness(1.9) opacity(.46);
+  transition:filter .55s var(--ease);
+}
+.brand-item:hover .brand-art img,
+.brand-item:focus-visible .brand-art img,
+.brand-item.is-on .brand-art img{ filter:none; }
+
+/* ---------- smaller screens ----------------------------------------------- */
+@media (max-width:900px){
+  .brands-head{ grid-template-columns:1fr; gap:16px; }
+  .brands-note{ text-align:left; }
+}
+@media (max-width:760px){
+  .brands{ padding:64px 0 56px; }
+  .brands-head{ padding:0 18px; margin-bottom:22px; }
+  .brand-item{ min-width:118px; height:78px; padding:0 12px; }
+  .brand-word{ font-size:15px; }
+  .brand-art{ height:44px; }
+  .brand-art img{ height:var(--h,38px); }
+  .brand-art-mask{ height:var(--h,38px); width:var(--w,104px); }
+}
+
+/* ---------- reduced motion: no drift, a plain wrapped row ------------------ */
+@media (prefers-reduced-motion: reduce){
+  .brands-rail{ mask-image:none; -webkit-mask-image:none; }
+  .brands-row{ width:100%; flex-wrap:wrap; justify-content:center; }
+  .brands-track{ flex-wrap:wrap; justify-content:center; }
+  .brand-item, .brand-item::before,
+  .brand-art, .brand-word{ transition:none; }
+}
