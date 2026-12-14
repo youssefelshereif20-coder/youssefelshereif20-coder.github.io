@@ -1,31 +1,30 @@
 /* ============================================================================
-   BRANDS  —  builds the logo slider from assets/js/brands-data.js
-   No dependencies. The rail drifts on its own, eases to a stop under the
-   cursor, and every logo comes back in its own colour on hover, focus or tap.
+   BRANDS  —  builds the reel from assets/js/brands-data.js
+   No dependencies. The reel never moves on its own: you scrub it with the
+   mouse or a finger, step it with the two arrows, or press the arrow keys. The
+   frame under the playhead is the one in the gate, and the counter under the
+   reel says which frame that is. Every logo comes back in its own colour on
+   hover, focus or tap.
    ========================================================================== */
 (function () {
   'use strict';
 
   var DATA = window.BRANDS || [];
-  var rail = document.querySelector('[data-brands-rail]');
-  if (!rail || !DATA.length) return;
+  var strip = document.querySelector('[data-brands-strip]');
+  if (!strip || !DATA.length) return;
 
+  var hud = document.querySelector('[data-brands-hud]');
+  var totalEl = document.querySelector('[data-brands-total]');
+  var prevBtn = document.querySelector('[data-brands-prev]');
+  var nextBtn = document.querySelector('[data-brands-next]');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var rows = [].slice.call(rail.querySelectorAll('.brands-row'));
 
   var ARABIC = /[\u0600-\u06FF]/;
-  function isArabic(text) { return ARABIC.test(text || ''); }
+  var frames = [];
+  var dragged = false;
 
   /* ---------- one logo ---------------------------------------------------- */
-  function makeItem(brand, index) {
-    var el = document.createElement('button');
-    el.type = 'button';
-    el.className = 'brand-item';
-    el.style.setProperty('--brand', brand.color || '#C08BF0');
-    el.style.setProperty('--i', index);
-    el.setAttribute('aria-pressed', 'false');
-    el.setAttribute('aria-label', brand.name);
-
+  function makeArt(brand) {
     var art = document.createElement('span');
     art.className = 'brand-art';
 
@@ -33,8 +32,7 @@
       var mask = document.createElement('span');
       mask.className = 'brand-art-mask';
       mask.style.setProperty('--logo', 'url("' + new URL(brand.logo, document.baseURI).href + '")');
-      var mw = brand.logoWidth || brand.w;
-      if (mw) mask.style.setProperty('--w', mw + 'px');
+      if (brand.w) mask.style.setProperty('--w', brand.w + 'px');
       if (brand.h) mask.style.setProperty('--h', brand.h + 'px');
       art.appendChild(mask);
     } else if (brand.logo) {
@@ -48,141 +46,150 @@
       art.appendChild(img);
     } else {
       var word = document.createElement('span');
-      word.className = 'brand-word' + (isArabic(brand.name) ? ' is-ar' : '');
+      word.className = 'brand-word' + (ARABIC.test(brand.name) ? ' is-ar' : '');
       word.textContent = brand.name;
       art.appendChild(word);
     }
 
-    el.appendChild(art);
-
-    el.addEventListener('click', function () {
-      var on = el.classList.toggle('is-on');
-      el.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-
-    return el;
+    return art;
   }
 
-  /* ---------- fill one row ------------------------------------------------ */
-  function fillRow(row, order) {
-    var track = row.querySelector('[data-brand-track]');
-    if (!track) return null;
+  /* ---------- build the reel --------------------------------------------- */
+  var padL = document.createElement('div');
+  padL.className = 'brands-pad';
+  strip.appendChild(padL);
 
-    track.innerHTML = '';
-    order.forEach(function (brand, i) { track.appendChild(makeItem(brand, i)); });
+  DATA.forEach(function (brand, i) {
+    var frame = document.createElement('div');
+    frame.className = 'brands-frame';
+    frame.style.setProperty('--brand', brand.color || '#C08BF0');
+    frame.setAttribute('role', 'button');
+    frame.setAttribute('tabindex', '0');
+    frame.setAttribute('aria-label', brand.name);
+    frame.appendChild(makeArt(brand));
+    frame.addEventListener('click', function () {
+      if (!dragged) centre(i);
+    });
+    frame.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); centre(i); }
+    });
+    strip.appendChild(frame);
+    frames.push(frame);
+  });
 
-    var firstSet = [].slice.call(track.children);
-    var setWidth = 0;
-    firstSet.forEach(function (el) { setWidth += el.getBoundingClientRect().width; });
-    if (!setWidth) return null;
+  var padR = document.createElement('div');
+  padR.className = 'brands-pad';
+  strip.appendChild(padR);
 
-    if (!reduce) {
-      var need = Math.max(window.innerWidth * 2, setWidth * 2);
-      var guard = 0;
-      while (track.scrollWidth < need && guard < 10) {
-        order.forEach(function (brand, i) { track.appendChild(makeItem(brand, i)); });
-        guard++;
-      }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  if (totalEl) totalEl.textContent = pad2(frames.length);
+
+  /* ---------- where the gate is ------------------------------------------ */
+  function centreOf(i) {
+    var f = frames[i];
+    return f.offsetLeft - strip.clientWidth / 2 + f.offsetWidth / 2;
+  }
+
+  function current() {
+    var c = strip.scrollLeft + strip.clientWidth / 2;
+    var best = 0, bd = Infinity;
+    for (var i = 0; i < frames.length; i++) {
+      var d = Math.abs(frames[i].offsetLeft + frames[i].offsetWidth / 2 - c);
+      if (d < bd) { bd = d; best = i; }
     }
-    return setWidth;
+    return best;
   }
 
-  if (reduce) {
-    /* one wrapped row is all you get when motion is turned off */
-    while (rows.length > 1) { rows.pop().remove(); }
+  function sync() {
+    var i = current();
+    for (var k = 0; k < frames.length; k++) {
+      frames[k].classList.toggle('is-gate', k === i);
+    }
+    if (hud) hud.textContent = pad2(i + 1);
+    if (prevBtn) prevBtn.disabled = i <= 0;
+    if (nextBtn) nextBtn.disabled = i >= frames.length - 1;
   }
 
-  var state = rows.map(function (row, rowIndex) {
-    var order = rowIndex === 0 ? DATA : DATA.slice().reverse();
-    var width = fillRow(row, order);
-    var base = parseFloat(row.getAttribute('data-speed') || '26');
-    return {
-      row: row,
-      track: row.querySelector('[data-brand-track]'),
-      base: base,
-      speed: base,
-      target: base,
-      dir: parseFloat(row.getAttribute('data-dir') || '-1'),
-      width: width || 0,
-      pos: rowIndex === 0 ? 0 : (width || 0) * 0.32
-    };
+  function centre(i) {
+    var target = Math.max(0, Math.min(frames.length - 1, i));
+    strip.scrollTo({ left: centreOf(target), behavior: reduce ? 'auto' : 'smooth' });
+  }
+
+  /* ---------- the arrows -------------------------------------------------- */
+  if (prevBtn) prevBtn.addEventListener('click', function () { centre(current() - 1); });
+  if (nextBtn) nextBtn.addEventListener('click', function () { centre(current() + 1); });
+
+  /* ---------- scroll: the counter follows the gate ------------------------ */
+  var ticking = false;
+  strip.addEventListener('scroll', function () {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () { ticking = false; sync(); });
+  }, { passive: true });
+  window.addEventListener('resize', sync, { passive: true });
+
+  /* ---------- keyboard ---------------------------------------------------- */
+  strip.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') { e.preventDefault(); centre(current() + 1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); centre(current() - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); centre(0); }
+    else if (e.key === 'End') { e.preventDefault(); centre(frames.length - 1); }
   });
 
-  state.forEach(function (s) {
-    if (!s.width || reduce) return;
-    s.row.addEventListener('pointerenter', function () { s.target = 0; });
-    s.row.addEventListener('pointerleave', function () { s.target = s.base; });
-    s.row.addEventListener('focusin', function () { s.target = 0; });
-    s.row.addEventListener('focusout', function () { s.target = s.base; });
+  /* ---------- drag with a mouse ------------------------------------------ */
+  /* A phone and a trackpad use the browser's own swipe; this is only for a
+     pressed mouse, so a drag never fights the native gesture. */
+  var down = false, x0 = 0, left0 = 0, moved = 0;
+
+  strip.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'touch' || e.button !== 0) return;
+    down = true;
+    moved = 0;
+    x0 = e.clientX;
+    left0 = strip.scrollLeft;
+    strip.classList.add('is-dragging');
+    if (strip.setPointerCapture) { try { strip.setPointerCapture(e.pointerId); } catch (err) {} }
   });
 
-  /* ---------- the drift --------------------------------------------------- */
-  var raf = null;
-  var last = 0;
-  var running = false;
+  strip.addEventListener('pointermove', function (e) {
+    if (!down) return;
+    var dx = e.clientX - x0;
+    moved = Math.max(moved, Math.abs(dx));
+    if (moved > 4) {
+      e.preventDefault();
+      strip.scrollLeft = left0 - dx;
+    }
+  });
 
-  function frame(now) {
-    var dt = last ? Math.min(64, now - last) / 1000 : 0;
-    last = now;
-
-    state.forEach(function (s) {
-      if (!s.width) return;
-      s.speed += (s.target - s.speed) * Math.min(1, dt * 7);
-      s.pos = ((s.pos + s.dir * s.speed * dt) % s.width + s.width) % s.width;
-      s.track.style.transform = 'translate3d(' + (-s.pos).toFixed(1) + 'px,0,0)';
-    });
-
-    raf = window.requestAnimationFrame(frame);
+  function endDrag() {
+    if (!down) return;
+    down = false;
+    strip.classList.remove('is-dragging');
+    if (moved > 8) {
+      dragged = true;
+      window.setTimeout(function () { dragged = false; }, 0);
+    }
   }
 
+  strip.addEventListener('pointerup', endDrag);
+  strip.addEventListener('pointercancel', endDrag);
+  strip.addEventListener('pointerleave', endDrag);
+  strip.addEventListener('dragstart', function (e) { e.preventDefault(); });
+
+  /* ---------- reveal, then measure --------------------------------------- */
   function start() {
-    if (running || reduce) return;
-    running = true;
-    last = 0;
-    raf = window.requestAnimationFrame(frame);
+    strip.classList.add('is-in');
+    sync();
   }
 
-  function stop() {
-    running = false;
-    if (raf) window.cancelAnimationFrame(raf);
-    raf = null;
-  }
-
-  /* ---------- reveal, then run ------------------------------------------- */
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          rail.classList.add('is-in');
-          start();
-        } else {
-          stop();
-        }
-      });
+      entries.forEach(function (entry) { if (entry.isIntersecting) { start(); io.disconnect(); } });
     }, { rootMargin: '120px 0px', threshold: 0.05 });
-    io.observe(rail);
+    io.observe(strip);
   } else {
-    rail.classList.add('is-in');
     start();
   }
 
-  /* ---------- rebuild on resize ------------------------------------------ */
-  var resizeTimer = null;
-  window.addEventListener('resize', function () {
-    window.clearTimeout(resizeTimer);
-    resizeTimer = window.setTimeout(function () {
-      stop();
-      state.forEach(function (s, i) {
-        var order = i === 0 ? DATA : DATA.slice().reverse();
-        s.width = fillRow(s.row, order) || s.width;
-        s.track = s.row.querySelector('[data-brand-track]');
-      });
-      start();
-    }, 240);
-  }, { passive: true });
-
-  document.addEventListener('visibilitychange', function () {
-    if (document.hidden) stop();
-    else if (rail.classList.contains('is-in')) start();
-  });
+  window.addEventListener('load', sync, { once: true });
 })();

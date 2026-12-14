@@ -1,128 +1,194 @@
 /* ============================================================================
-   BRANDS  —  the client logo slider
+   BRANDS  —  the reel
    The list of brands lives in assets/js/brands-data.js. Nothing here needs
    touching to add or remove one.
+
+   The reel does not move on its own. You scrub it with your hand, step it with
+   the two arrows, or press the arrow keys. The frame that sits under the
+   playhead is the one in the gate. Every logo sits grey until you hover or tap
+   it, then it comes back in its own colour.
    ========================================================================== */
 
 .brands{
   position:relative;
-  padding:86px 0 74px;
+  padding:70px 0 58px;
   border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
   background:
-    radial-gradient(90% 130% at 50% 0%, rgba(74,30,92,.34) 0%, rgba(12,12,12,0) 64%),
+    radial-gradient(90% 130% at 50% 0%, rgba(74,30,92,.30) 0%, rgba(12,12,12,0) 64%),
     var(--ink);
   overflow:hidden;
 }
 
 .brands-head{
   max-width:var(--maxw);
-  margin:0 auto 34px;
+  margin:0 auto 26px;
   padding:0 40px;
-  display:grid;
-  grid-template-columns:1fr 340px;
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
   gap:40px;
-  align-items:end;
 }
 .brands-head .eyebrow{ margin-bottom:10px; }
 .brands-head .display{ text-align:left; }
 .brands-note{
-  margin:0 0 8px;
+  margin:0;
+  max-width:330px;
   font-size:14px;
   line-height:1.6;
   color:var(--dim);
   text-align:right;
 }
 
-/* ---------- the rail ------------------------------------------------------- */
-.brands-rail{
+/* ---------- the reel band -------------------------------------------------- */
+.brands-reel{
   position:relative;
-  display:flex;
-  flex-direction:column;
-  gap:2px;
-  opacity:0;
-  transform:translateY(16px);
-  transition:opacity .8s var(--ease), transform .8s var(--ease);
-  -webkit-mask-image:linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%);
-  mask-image:linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%);
+  padding:15px 0;
+  background:#090909;
+  border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
 }
-.brands-rail.is-in{ opacity:1; transform:none; }
-
-.brands-row{
-  display:flex;
-  width:max-content;
-  will-change:transform;
-}
-.brands-track{ display:flex; align-items:center; flex:none; }
-
-/* ---------- one logo ------------------------------------------------------- */
-.brand-item{
-  --brand:#C08BF0;
-  position:relative;
-  isolation:isolate;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  min-width:186px;
-  height:104px;
-  padding:0 34px;
-  border:0;
-  background:none;
-  cursor:pointer;
-  -webkit-tap-highlight-color:transparent;
-  transition:transform .55s var(--ease);
-}
-
-/* soft pool of the brand colour behind the mark */
-.brand-item::before{
+.brands-reel::before,
+.brands-reel::after{
   content:"";
   position:absolute;
-  z-index:-1;
-  inset:10px 6px;
-  border-radius:20px;
-  background:radial-gradient(58% 120% at 50% 52%, var(--brand) 0%, rgba(0,0,0,0) 72%);
-  filter:blur(12px);
+  left:0; right:0;
+  height:13px;
+  background-color:rgba(243,244,238,.10);
+  background-image:repeating-linear-gradient(90deg, rgba(0,0,0,0) 0 6px, #090909 6px 16px);
+}
+.brands-reel::before{ top:0; }
+.brands-reel::after{ bottom:0; }
+
+/* ---------- the strip he scrubs ------------------------------------------- */
+.brands-strip{
+  position:relative;
+  display:flex;
+  align-items:center;
+  overflow-x:auto;
+  overflow-y:hidden;
+  scrollbar-width:none;
+  -ms-overflow-style:none;
+  scroll-snap-type:x mandatory;
+  overscroll-behavior-x:contain;
+  -webkit-overflow-scrolling:touch;
+  padding:20px 0;
+  cursor:grab;
+  touch-action:pan-x;
   opacity:0;
-  transition:opacity .5s var(--ease);
+  transform:translateY(10px);
+  transition:opacity .8s var(--ease), transform .8s var(--ease);
+}
+.brands-strip::-webkit-scrollbar{ display:none; }
+.brands-strip.is-in{ opacity:1; transform:none; }
+.brands-strip.is-dragging{ cursor:grabbing; }
+.brands-strip:focus-visible{ outline:none; }
+
+/* the spacer that lets the first and the last frame reach the gate */
+.brands-pad{ flex:0 0 calc(50% - 120px); }
+
+/* ---------- one frame ------------------------------------------------------ */
+.brands-frame{
+  --brand:#C08BF0;
+  position:relative;
+  flex:0 0 220px;
+  height:134px;
+  margin:0 10px;
+  display:grid;
+  place-items:center;
+  border:1px solid rgba(243,244,238,.13);
+  background:rgba(243,244,238,.015);
+  scroll-snap-align:center;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:border-color .45s var(--ease), background-color .45s var(--ease), box-shadow .45s var(--ease);
+}
+.brands-frame:hover,
+.brands-frame:focus-visible{ border-color:rgba(243,244,238,.26); }
+.brands-frame:focus-visible{ outline:none; }
+
+/* the frame sitting in the gate, under the playhead */
+.brands-frame.is-gate{
+  border-color:rgba(243,244,238,.42);
+  background:rgba(243,244,238,.055);
+  box-shadow:inset 0 0 60px rgba(192,139,240,.10), 0 0 34px rgba(192,139,240,.07);
+}
+.brands-frame.is-gate::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  box-shadow:inset 0 0 0 1px rgba(192,139,240,.20);
+  pointer-events:none;
 }
 
+/* ---------- the fixed playhead -------------------------------------------- */
+.brands-playhead{
+  position:absolute;
+  top:0; bottom:0; left:50%;
+  width:1px;
+  margin-left:-.5px;
+  background:linear-gradient(180deg, transparent, rgba(243,244,238,.45) 16%, rgba(243,244,238,.45) 84%, transparent);
+  pointer-events:none;
+  z-index:3;
+}
+.brands-playhead span{
+  position:absolute;
+  top:3px; left:50%;
+  transform:translateX(-50%);
+  width:0; height:0;
+  border-left:5px solid transparent;
+  border-right:5px solid transparent;
+  border-top:7px solid rgba(243,244,238,.7);
+}
+
+/* ---------- the counter and the two arrows -------------------------------- */
+.brands-ctl{
+  max-width:var(--maxw);
+  margin:22px auto 0;
+  padding:0 40px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:24px;
+}
+.brands-hud{
+  font-family:var(--font-mono);
+  font-size:11px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--dim);
+}
+.brands-hud b{ color:#F3F4EE; font-weight:500; }
+.brands-arrows{ display:flex; gap:8px; }
+.brands-arrow{
+  width:42px; height:42px;
+  display:grid; place-items:center;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:rgba(243,244,238,.02);
+  color:rgba(243,244,238,.72);
+  cursor:pointer;
+  transition:border-color .3s var(--ease), color .3s var(--ease), background-color .3s var(--ease);
+}
+.brands-arrow svg{ width:16px; height:16px; display:block; }
+.brands-arrow:hover{
+  color:#F3F4EE;
+  border-color:rgba(243,244,238,.34);
+  background:rgba(243,244,238,.06);
+}
+.brands-arrow:focus-visible{ outline:1px solid rgba(243,244,238,.5); outline-offset:2px; }
+.brands-arrow[disabled]{ opacity:.26; cursor:default; }
+.brands-arrow[disabled]:hover{ color:rgba(243,244,238,.72); border-color:var(--line); background:rgba(243,244,238,.02); }
+
+/* ---------- the logo, drawn the three ways the site draws it --------------- */
 .brand-art{
-  position:relative;
-  z-index:1;
   display:flex;
   align-items:center;
   justify-content:center;
-  height:62px;
-  transition:transform .55s var(--ease);
+  transition:transform .5s var(--ease);
 }
+.brands-frame:hover .brand-art{ transform:scale(1.05); }
 
-/* Arabic names: connected script, so no tracking and a font that has the glyphs */
-.brand-word.is-ar{
-  font-size:23px;
-  letter-spacing:0;
-  direction:rtl;
-}
-
-/* --- state: hover, keyboard focus, or tapped ------------------------------ */
-.brand-item:hover,
-.brand-item:focus-visible,
-.brand-item.is-on{ transform:translateY(-3px); }
-.brand-item:hover::before,
-.brand-item:focus-visible::before,
-.brand-item.is-on::before{ opacity:.17; }
-.brand-item:hover .brand-art,
-.brand-item:focus-visible .brand-art,
-.brand-item.is-on .brand-art{ transform:scale(1.05); }
-.brand-item:focus-visible{ outline:none; }
-.brand-item:focus-visible .brand-art{
-  outline:1px solid rgba(243,244,238,.28);
-  outline-offset:10px;
-  border-radius:6px;
-}
-
-/* --- the three ways a logo can be drawn ---------------------------------- */
-
-/* 1. a wordmark in the site's own type */
 .brand-word{
   font-family:var(--font-body);
   font-weight:600;
@@ -131,20 +197,14 @@
   text-transform:uppercase;
   color:rgba(243,244,238,.40);
   white-space:nowrap;
-  transition:color .5s var(--ease), text-shadow .5s var(--ease);
+  transition:color .5s var(--ease);
 }
-.brand-item:hover .brand-word,
-.brand-item:focus-visible .brand-word,
-.brand-item.is-on .brand-word{
-  color:var(--brand);
-  text-shadow:0 0 26px rgba(255,255,255,.16);
-}
+.brand-word.is-ar{ font-size:23px; letter-spacing:0; direction:rtl; }
 
-/* 2. a one-colour logo file, filled with the brand colour (tint:true) */
 .brand-art-mask{
   display:block;
-  width:var(--w,160px);
-  height:var(--h,62px);
+  width:calc(var(--w,160px) * .92);
+  height:calc(var(--h,62px) * .92);
   background-color:rgba(243,244,238,.42);
   -webkit-mask-image:var(--logo);
   mask-image:var(--logo);
@@ -153,44 +213,48 @@
   -webkit-mask-size:contain;      mask-size:contain;
   transition:background-color .5s var(--ease);
 }
-.brand-item:hover .brand-art-mask,
-.brand-item:focus-visible .brand-art-mask,
-.brand-item.is-on .brand-art-mask{ background-color:var(--brand); }
 
-/* 3. a full-colour logo file: grey and dim until you touch it */
 .brand-art img{
   display:block;
-  height:var(--h,54px);
+  height:calc(var(--h,56px) * .92);
   width:auto;
-  max-width:var(--maxw,220px);
+  max-width:calc(var(--maxw,230px) * .92);
   object-fit:contain;
   filter:grayscale(1) brightness(1.9) opacity(.46);
   transition:filter .55s var(--ease);
 }
-.brand-item:hover .brand-art img,
-.brand-item:focus-visible .brand-art img,
-.brand-item.is-on .brand-art img{ filter:none; }
+
+/* colour comes back on hover, focus or tap */
+.brands-frame:hover .brand-art img,
+.brands-frame:focus-visible .brand-art img,
+.brands-frame.is-on .brand-art img{ filter:none; }
+.brands-frame:hover .brand-art-mask,
+.brands-frame:focus-visible .brand-art-mask,
+.brands-frame.is-on .brand-art-mask{ background-color:var(--brand); }
+.brands-frame:hover .brand-word,
+.brands-frame:focus-visible .brand-word,
+.brands-frame.is-on .brand-word{ color:var(--brand); }
 
 /* ---------- smaller screens ----------------------------------------------- */
 @media (max-width:900px){
-  .brands-head{ grid-template-columns:1fr; gap:16px; }
-  .brands-note{ text-align:left; }
+  .brands-head{ flex-direction:column; align-items:flex-start; gap:14px; }
+  .brands-note{ text-align:left; max-width:none; }
+  .brands-frame{ flex:0 0 168px; height:108px; }
+  .brands-pad{ flex:0 0 calc(50% - 94px); }
+  .brand-art img{ height:calc(var(--h,56px) * .78); max-width:calc(var(--maxw,230px) * .78); }
+  .brand-art-mask{ height:calc(var(--h,62px) * .78); width:calc(var(--w,160px) * .78); }
 }
 @media (max-width:760px){
-  .brands{ padding:64px 0 56px; }
-  .brands-head{ padding:0 18px; margin-bottom:22px; }
-  .brand-item{ min-width:118px; height:78px; padding:0 12px; }
-  .brand-word{ font-size:15px; }
-  .brand-art{ height:44px; }
-  .brand-art img{ height:var(--h,38px); }
-  .brand-art-mask{ height:var(--h,38px); width:var(--w,104px); }
+  .brands{ padding:52px 0 44px; }
+  .brands-head{ padding:0 18px; margin-bottom:18px; }
+  .brands-ctl{ padding:0 18px; margin-top:16px; }
+  .brands-arrow{ width:40px; height:40px; }
 }
 
-/* ---------- reduced motion: no drift, a plain wrapped row ------------------ */
+/* ---------- reduced motion: no smooth scrolling, no scaling --------------- */
 @media (prefers-reduced-motion: reduce){
-  .brands-rail{ mask-image:none; -webkit-mask-image:none; }
-  .brands-row{ width:100%; flex-wrap:wrap; justify-content:center; }
-  .brands-track{ flex-wrap:wrap; justify-content:center; }
-  .brand-item, .brand-item::before,
-  .brand-art, .brand-word{ transition:none; }
+  .brands-strip{ opacity:1; transform:none; transition:none; }
+  .brand-art, .brand-art img, .brand-art-mask, .brand-word,
+  .brands-frame, .brands-frame::after{ transition:none; }
+  .brands-frame:hover .brand-art{ transform:none; }
 }

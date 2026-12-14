@@ -47,14 +47,14 @@
 
 window.BRANDS = [
 
-  { name:"saib",                color:"#E1251B", logo:"assets/brands/saib.png",    tint:false },
-  { name:"رويال",               color:"#7C1420", logo:"assets/brands/royal.png",   tint:false },
-  { name:"Bajaj",               color:"#0B4EA2", logo:"assets/brands/bajaj.png",  tint:true,  h:62, w:104 },
-  { name:"اسطوات",              color:"#1E2FC4", logo:"assets/brands/ostawat.png", tint:true  },
-  { name:"The Vie",             color:"#A9C6B8", logo:"assets/brands/vie.png",     tint:true,  h:46, w:200 },
-  { name:"جمعية مصر المحروسة بلدي", color:"#F5A623", logo:"assets/brands/masr.png",  tint:false, h:74, maxw:92 },
-  { name:"EL GALLA GOLD",       color:"#D9A93F", logo:"assets/brands/elgala.png",  tint:true,  h:66, w:66 },
-  { name:"Maydum Developments", color:"#F5D400", logo:"assets/brands/maydum.png",  tint:false, h:50, maxw:250 },
-  { name:"د. مصطفى حجازي",      color:"#D8B26A", logo:"assets/brands/hegazy.png",  tint:false, h:58, maxw:80 }
+  { name:"saib",                color:"#E1251B", logo:"assets/brands/saib.png",    tint:false, h:56, maxw:170 },
+  { name:"رويال",               color:"#7C1420", logo:"assets/brands/royal.png",   tint:false, h:76, maxw:84 },
+  { name:"Bajaj",               color:"#0B4EA2", logo:"assets/brands/bajaj.png",  tint:true,  h:64, w:102 },
+  { name:"اسطوات",              color:"#1E2FC4", logo:"assets/brands/ostawat.png", tint:true,  h:58, w:80 },
+  { name:"The Vie",             color:"#A9C6B8", logo:"assets/brands/vie.png",     tint:true,  h:58, w:120 },
+  { name:"جمعية مصر المحروسة بلدي", color:"#F5A623", logo:"assets/brands/masr.png",  tint:false, h:76, maxw:84 },
+  { name:"EL GALLA GOLD",       color:"#D9A93F", logo:"assets/brands/elgala.png",  tint:true,  h:70, w:70 },
+  { name:"Maydum Developments", color:"#F5D400", logo:"assets/brands/maydum.png",  tint:false, h:54, maxw:210 },
+  { name:"د. مصطفى حجازي",      color:"#D8B26A", logo:"assets/brands/hegazy.png",  tint:false, h:68, maxw:84 }
 
 ];
