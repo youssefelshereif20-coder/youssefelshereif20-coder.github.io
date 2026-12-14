@@ -1,5 +1,5 @@
 /* ============================================================================
-   Interaction: reveals, scroll-linked work wall, mobile nav, interface ticks.
+   Interaction: reveals, mobile nav, interface ticks.
    No dependencies.
    ========================================================================== */
 (function () {
@@ -21,51 +21,6 @@
       });
     }, { rootMargin: '0px 0px -10% 0px', threshold: 0.1 });
     revealItems.forEach(function (el) { io.observe(el); });
-  }
-
-  /* ---------- scroll-linked work wall ------------------------------------ */
-  var rows = [].slice.call(document.querySelectorAll('.wall-row'));
-
-  function setupRow(row) {
-    var track = row.querySelector('.wall-track');
-    if (!track) return null;
-    var gap = parseFloat(getComputedStyle(row).columnGap || getComputedStyle(row).gap) || 14;
-    var trackWidth = track.getBoundingClientRect().width + gap;
-    if (!trackWidth) return null;
-    var need = window.innerWidth + trackWidth * 2;
-    var guard = 0;
-    while (row.scrollWidth < need && guard < 12) {
-      row.appendChild(track.cloneNode(true));
-      guard++;
-    }
-    return trackWidth;
-  }
-
-  var rowData = rows.map(function (row) {
-    return { el: row, speed: parseFloat(row.dataset.speed || '0.2'), width: setupRow(row) };
-  });
-
-  var ticking = false;
-  function paint() {
-    var y = window.scrollY || window.pageYOffset;
-    rowData.forEach(function (d) {
-      if (!d.width) return;
-      var shift = y * d.speed;
-      var offset = ((shift % d.width) + d.width) % d.width;
-      d.el.style.transform = 'translate3d(' + (-d.width + offset).toFixed(1) + 'px,0,0)';
-    });
-    ticking = false;
-  }
-
-  if (!reduce) {
-    window.addEventListener('scroll', function () {
-      if (!ticking) { ticking = true; requestAnimationFrame(paint); }
-    }, { passive: true });
-    window.addEventListener('resize', function () {
-      rowData.forEach(function (d) { d.width = setupRow(d.el) || d.width; });
-      paint();
-    });
-    paint();
   }
 
   /* ---------- nav -------------------------------------------------------- */

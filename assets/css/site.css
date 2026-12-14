@@ -239,24 +239,6 @@ button{ font:inherit; color:inherit; }
 }
 .hero-cta{ display:flex; gap:12px; flex:none; padding-bottom:4px; }
 
-/* ---------- work wall ------------------------------------------------------ */
-.wall{
-  position:relative; z-index:2;
-  padding:74px 0 70px; overflow:hidden;
-  background:linear-gradient(180deg,#0C0C0C 0%, #0A0D0C 100%);
-  mask-image:linear-gradient(90deg,transparent 0,#000 3%,#000 97%,transparent 100%);
-}
-.wall-row{ display:flex; gap:14px; width:max-content; will-change:transform; }
-.wall-row + .wall-row{ margin-top:14px; }
-.wall-track{ display:flex; gap:14px; flex:none; }
-.wall-track img{
-  height:210px; width:auto; object-fit:cover; border-radius:16px;
-  filter:saturate(.92) brightness(.86);
-  transition:filter .4s var(--ease);
-}
-.wall-row:nth-child(2) .wall-track img{ height:250px; }
-.wall-row:hover .wall-track img{ filter:saturate(1) brightness(.98); }
-
 /* ---------- section furniture ---------------------------------------------- */
 .display{
   font-family:var(--font-display); font-weight:400;
@@ -545,10 +527,6 @@ button{ font:inherit; color:inherit; }
   .hero-stats b{ font-size:19px; }
   .hero-cta{ flex-direction:column; }
   .hero-cta .pill{ width:100%; }
-
-  .wall{ padding:46px 0 44px; }
-  .wall-track img{ height:150px; }
-  .wall-row:nth-child(2) .wall-track img{ height:180px; }
 
   .about{ padding:80px 20px 90px; }
   .about-lede{ font-size:17px; }

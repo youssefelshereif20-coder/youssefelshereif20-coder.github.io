@@ -7,14 +7,18 @@
 
    FIELDS
      name    the name that shows under the logo once it lights up
-     color   the brand's own colour (hex). This is the colour the logo turns
-             into on hover / tap, and the colour of its glow and label
+     color   the brand's own colour (hex), read off the real artwork: the
+             shield, the end card, the pack. It is the colour of the glow and
+             the wordmark, and of the lit frame when `field` is set
      logo    optional. A file in assets/brands/ (svg or png with a transparent
              background). Leave "" and the name is drawn as a clean wordmark
              in the site's own type instead
      tint    true  = the logo file is one colour, so it gets filled with `color`
              false = the logo file has its own colours, and they come back
                      from grey when you hover it
+     field   optional. The colour field the logo actually sits on in the work
+             (an end card). When set, the frame fills with it as the logo
+             comes back, so the lit frame looks like the card it came from.
      h       optional. height of the logo in px, when a square mark needs to
              sit bigger than a wide wordmark (default 44)
      maxw    optional. max width of the logo in px (default 200)
@@ -47,14 +51,18 @@
 
 window.BRANDS = [
 
-  { name:"saib",                color:"#E1251B", logo:"assets/brands/saib.png",    tint:false, h:56, maxw:170 },
-  { name:"رويال",               color:"#7C1420", logo:"assets/brands/royal.png",   tint:false, h:76, maxw:84 },
-  { name:"Bajaj",               color:"#0B4EA2", logo:"assets/brands/bajaj.png",  tint:true,  h:64, w:102 },
-  { name:"اسطوات",              color:"#1E2FC4", logo:"assets/brands/ostawat.png", tint:true,  h:58, w:80 },
-  { name:"The Vie",             color:"#A9C6B8", logo:"assets/brands/vie.png",     tint:true,  h:58, w:120 },
-  { name:"جمعية مصر المحروسة بلدي", color:"#F5A623", logo:"assets/brands/masr.png",  tint:false, h:76, maxw:84 },
-  { name:"EL GALLA GOLD",       color:"#D9A93F", logo:"assets/brands/elgala.png",  tint:true,  h:70, w:70 },
-  { name:"Maydum Developments", color:"#F5D400", logo:"assets/brands/maydum.png",  tint:false, h:54, maxw:210 },
-  { name:"د. مصطفى حجازي",      color:"#D8B26A", logo:"assets/brands/hegazy.png",  tint:false, h:68, maxw:84 }
+  /* --- marks that carry their own colours in the artwork ------------------ */
+  { name:"saib",                color:"#CF3830", logo:"assets/brands/saib.png",    tint:false, h:56, maxw:170 },
+  { name:"رويال",               color:"#EF2C2D", logo:"assets/brands/royal.png",   tint:false, h:84, maxw:96 },
+  { name:"جمعية مصر المحروسة بلدي", color:"#FA9B29", logo:"assets/brands/masr.png",  tint:false, h:84, maxw:96 },
+  { name:"Maydum Developments", color:"#FCD800", logo:"assets/brands/maydum.png",  tint:false, h:54, maxw:210 },
+  { name:"د. مصطفى حجازي",      color:"#C9A46A", logo:"assets/brands/hegazy.png",  tint:false, h:68, maxw:84 },
+
+  /* --- marks that are one colour in the source: white on their own coloured
+         end card, so the card's field is what lights up -------------------- */
+  { name:"Bajaj",               color:"#1D5CA9", field:"#1D5CA9", logo:"assets/brands/bajaj.png",   tint:false, h:64, maxw:112 },
+  { name:"اسطوات",              color:"#1508C0", field:"#1508C0", logo:"assets/brands/ostawat.png", tint:false, h:58, maxw:92 },
+  { name:"The Vie",             color:"#86ABA0", field:"#86ABA0", logo:"assets/brands/vie.png",     tint:false, h:58, maxw:130 },
+  { name:"EL GALLA GOLD",       color:"#1F3B75", field:"#1F3B75", logo:"assets/brands/elgala.png",  tint:false, h:70, maxw:80 }
 
 ];

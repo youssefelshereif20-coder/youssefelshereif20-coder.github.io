@@ -3,10 +3,11 @@
    The list of brands lives in assets/js/brands-data.js. Nothing here needs
    touching to add or remove one.
 
-   The reel does not move on its own. You scrub it with your hand, step it with
-   the two arrows, or press the arrow keys. The frame that sits under the
-   playhead is the one in the gate. Every logo sits grey until you hover or tap
-   it, then it comes back in its own colour.
+   The reel drifts on its own and stops the moment you touch it: hover holds it
+   still, drag scrubs it either way, the two arrows and the arrow keys step it
+   one frame at a time. The frame under the playhead is the one in the gate, and
+   the gate is the biggest frame on the strip. Every logo sits grey until you
+   hover or tap it, then it comes back in its own colour.
    ========================================================================== */
 
 .brands{
@@ -69,7 +70,6 @@
   overflow-y:hidden;
   scrollbar-width:none;
   -ms-overflow-style:none;
-  scroll-snap-type:x mandatory;
   overscroll-behavior-x:contain;
   -webkit-overflow-scrolling:touch;
   padding:20px 0;
@@ -98,28 +98,35 @@
   place-items:center;
   border:1px solid rgba(243,244,238,.13);
   background:rgba(243,244,238,.015);
-  scroll-snap-align:center;
   cursor:pointer;
+  z-index:1;
   -webkit-tap-highlight-color:transparent;
-  transition:border-color .45s var(--ease), background-color .45s var(--ease), box-shadow .45s var(--ease);
+  transition:border-color .45s var(--ease), background-color .45s var(--ease), box-shadow .45s var(--ease), transform .55s var(--ease);
 }
 .brands-frame:hover,
 .brands-frame:focus-visible{ border-color:rgba(243,244,238,.26); }
 .brands-frame:focus-visible{ outline:none; }
 
-/* the frame sitting in the gate, under the playhead */
+/* the frame sitting in the gate, under the playhead: the biggest one */
 .brands-frame.is-gate{
-  border-color:rgba(243,244,238,.42);
-  background:rgba(243,244,238,.055);
-  box-shadow:inset 0 0 60px rgba(192,139,240,.10), 0 0 34px rgba(192,139,240,.07);
+  z-index:2;
+  transform:scale(1.12);
+  border-color:rgba(243,244,238,.46);
+  background:rgba(243,244,238,.06);
+  box-shadow:
+    inset 0 0 60px var(--brand-10, rgba(192,139,240,.10)),
+    0 18px 44px rgba(0,0,0,.5),
+    0 0 34px var(--brand-10, rgba(192,139,240,.07));
 }
 .brands-frame.is-gate::after{
   content:"";
   position:absolute;
   inset:0;
-  box-shadow:inset 0 0 0 1px rgba(192,139,240,.20);
+  box-shadow:inset 0 0 0 1px var(--brand-16, rgba(192,139,240,.20));
   pointer-events:none;
 }
+.brands-frame.is-gate .brand-art{ transform:scale(1.06); }
+.brands-frame.is-gate:hover .brand-art{ transform:scale(1.1); }
 
 /* ---------- the fixed playhead -------------------------------------------- */
 .brands-playhead{
@@ -188,6 +195,8 @@
   transition:transform .5s var(--ease);
 }
 .brands-frame:hover .brand-art{ transform:scale(1.05); }
+.brands-frame:hover .brand-art-mask,
+.brands-frame:focus-visible .brand-art-mask{ transform:none; }
 
 .brand-word{
   font-family:var(--font-body);
@@ -225,6 +234,12 @@
 }
 
 /* colour comes back on hover, focus or tap */
+.brands-frame:hover,
+.brands-frame:focus-visible,
+.brands-frame.is-on{
+  background-color:var(--field-bg, rgba(243,244,238,.06));
+  border-color:var(--field, rgba(243,244,238,.26));
+}
 .brands-frame:hover .brand-art img,
 .brands-frame:focus-visible .brand-art img,
 .brands-frame.is-on .brand-art img{ filter:none; }
@@ -254,6 +269,7 @@
 /* ---------- reduced motion: no smooth scrolling, no scaling --------------- */
 @media (prefers-reduced-motion: reduce){
   .brands-strip{ opacity:1; transform:none; transition:none; }
+  .brands-frame.is-gate{ transform:none; }
   .brand-art, .brand-art img, .brand-art-mask, .brand-word,
   .brands-frame, .brands-frame::after{ transition:none; }
   .brands-frame:hover .brand-art{ transform:none; }
