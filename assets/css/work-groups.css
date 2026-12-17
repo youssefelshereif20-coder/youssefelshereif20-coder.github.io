@@ -141,7 +141,7 @@
    wipe is what reveals. The title slides up out of a mask just ahead of them. */
 .work.wg-anim{ --wg-ease:cubic-bezier(.7,.05,.25,1); --wg-zoom:cubic-bezier(.22,1,.36,1); }
 
-.wg-title{ overflow:hidden; padding-bottom:.1em; margin-bottom:-.1em; }
+.wg-title{ overflow:hidden; padding:.08em 0 .1em; margin:-.08em 0 -.1em; }  /* headroom so the mask never shaves the glyph tops */
 .wg-in{ display:inline-block; }
 
 .work.wg-anim .wg-group:not(.in) .wg-head::after{ transform:scaleX(0); }
