@@ -142,8 +142,16 @@
   /* ---------------- reveal ---------------- */
   function initReveal() {
     groups.forEach(function (g) {
+      /* the group title slides up out of its own box, so it needs an inner span */
+      var title = g.querySelector('.wg-title');
+      if (title && !title.querySelector('.wg-in')) {
+        var inner = document.createElement('span');
+        inner.className = 'wg-in';
+        while (title.firstChild) inner.appendChild(title.firstChild);
+        title.appendChild(inner);
+      }
       [].slice.call(g.querySelectorAll('.wg-card')).forEach(function (c, i) {
-        c.style.setProperty('--d', Math.min(i, 5) * 55 + 'ms');
+        c.style.setProperty('--d', Math.min(i, 6) * 80 + 'ms');
       });
     });
     root.classList.add('wg-anim');
