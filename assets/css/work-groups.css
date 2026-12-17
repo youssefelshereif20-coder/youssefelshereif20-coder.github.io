@@ -94,6 +94,13 @@
   text-transform:uppercase; color:var(--paper);
   overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
 }
+/* an Arabic phrase inside a mono caption: mono letter-spacing pulls the joins
+   apart, so that span gets no tracking and its own Arabic face. */
+.wg-cap b bdi{
+  font-family:'IBM Plex Sans Arabic',var(--font-mono);
+  font-weight:500; font-size:11px; letter-spacing:0;
+  unicode-bidi:isolate; direction:rtl;
+}
 .wg-cap em{
   font-style:normal; font-size:10px; letter-spacing:.12em; color:rgba(147,160,154,.95);
 }
@@ -129,34 +136,37 @@
 }
 
 /* ---------- reveal --------------------------------------------------------- */
+.work.wg-anim{ --wg-ease:cubic-bezier(.22,1,.36,1); }   /* clean ease-out, no overshoot */
 .work.wg-anim .wg-group:not(.in) .wg-head::after{ transform:scaleX(0); }
 .work.wg-anim .wg-group.in .wg-head::after{
   transform:scaleX(1);
-  transition:transform .78s var(--ease);
+  transition:transform .62s var(--wg-ease);
 }
 .work.wg-anim .wg-group:not(.in) .wg-title,
 .work.wg-anim .wg-group:not(.in) .wg-idx,
-.work.wg-anim .wg-group:not(.in) .wg-count{ opacity:0; transform:translateY(9px); }
+.work.wg-anim .wg-group:not(.in) .wg-count{ opacity:0; transform:translateY(6px); }
 .work.wg-anim .wg-group.in .wg-title,
 .work.wg-anim .wg-group.in .wg-idx,
 .work.wg-anim .wg-group.in .wg-count{
   opacity:1; transform:none;
-  transition:opacity .5s var(--ease) .06s, transform .6s var(--ease) .06s;
+  transition:opacity .38s var(--wg-ease), transform .52s var(--wg-ease);
 }
-.work.wg-anim .wg-group:not(.in) .wg-card{ opacity:0; transform:translateY(15px); }
+.work.wg-anim .wg-group:not(.in) .wg-card{ opacity:0; transform:translateY(10px); }
 .work.wg-anim .wg-group.in .wg-card{
   opacity:1; transform:none;
-  transition:opacity .52s var(--ease) var(--d,0ms), transform .74s var(--ease) var(--d,0ms);
+  transition:opacity .42s var(--wg-ease) var(--d,0ms),
+             transform .6s var(--wg-ease) var(--d,0ms),
+             box-shadow .45s var(--ease);
 }
 .work.wg-anim .wg-group:not(.in) .wg-card::before{ transform:scaleX(0); }
 .work.wg-anim .wg-group.in .wg-card::before{
   transform:scaleX(1);
-  transition:transform .62s var(--ease) calc(var(--d,0ms) + 130ms);
+  transition:transform .5s var(--wg-ease) calc(var(--d,0ms) + 90ms);
 }
-.work.wg-anim .wg-group:not(.in) .wg-card img{ transform:scale(1.05); }
+.work.wg-anim .wg-group:not(.in) .wg-card img{ transform:scale(1.03); }
 .work.wg-anim .wg-group.in .wg-card img{
   transform:none;
-  transition:transform 1.05s var(--ease) calc(var(--d,0ms) + 40ms);
+  transition:transform .9s var(--wg-ease) calc(var(--d,0ms) + 30ms), filter .3s var(--ease);
 }
 
 

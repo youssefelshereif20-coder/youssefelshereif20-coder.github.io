@@ -143,7 +143,7 @@
   function initReveal() {
     groups.forEach(function (g) {
       [].slice.call(g.querySelectorAll('.wg-card')).forEach(function (c, i) {
-        c.style.setProperty('--d', Math.min(i, 6) * 80 + 'ms');
+        c.style.setProperty('--d', Math.min(i, 5) * 55 + 'ms');
       });
     });
     root.classList.add('wg-anim');
