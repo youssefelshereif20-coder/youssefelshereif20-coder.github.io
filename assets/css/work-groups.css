@@ -25,6 +25,24 @@
 .wg-group{ margin:0 0 62px; }
 .wg-group:last-child{ margin-bottom:0; }
 
+/* ---------- "see more work" at the end of the section ---------------------- */
+.wk-more{
+  margin:56px 0 0; padding-top:46px;
+  border-top:1px solid var(--line);
+  display:flex; justify-content:center;
+}
+.wk-more-link{
+  display:inline-flex; align-items:center; gap:8px;
+  padding:13px 24px; border-radius:999px;
+  border:1px solid rgba(243,244,238,.18);
+  font-family:var(--font-mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--muted); text-decoration:none; white-space:nowrap;
+  transition:color .25s cubic-bezier(.2,.7,.2,1), border-color .25s cubic-bezier(.2,.7,.2,1), background .25s cubic-bezier(.2,.7,.2,1);
+}
+.wk-more-link:hover{ color:var(--paper); border-color:rgba(243,244,238,.45); background:rgba(243,244,238,.03); }
+.wk-more-mark{ font-size:.95em; opacity:.6; transition:opacity .25s cubic-bezier(.2,.7,.2,1), transform .25s cubic-bezier(.2,.7,.2,1); }
+.wk-more-link:hover .wk-more-mark{ opacity:1; transform:translate(1px,-1px); }
+
 .wg-head{
   position:relative;
   display:flex; align-items:baseline; gap:14px;
@@ -205,6 +223,8 @@
 @media (max-width:640px){
   .work{ padding:64px 18px 28px; }
   .wg-group{ margin-bottom:44px; }
+  .wk-more{ margin-top:38px; padding-top:34px; }
+  .wk-more-link{ font-size:10px; letter-spacing:.1em; padding:12px 18px; }
   .wg-head{ margin-bottom:14px; gap:10px; padding-bottom:11px; }
   .wg-rows{ gap:10px; }
   .wg-cap b{ font-size:10px; }
