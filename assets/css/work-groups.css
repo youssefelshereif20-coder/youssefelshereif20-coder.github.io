@@ -101,6 +101,9 @@
   font-weight:500; font-size:11px; letter-spacing:0;
   unicode-bidi:isolate; direction:rtl;
 }
+/* a single Arabic letter has no ascender, so it needs more size and weight to sit
+   level with the Latin caps next to it */
+.wg-cap b bdi.ar-solo{ font-size:15px; font-weight:600; letter-spacing:0; top:-.5px; position:relative; }
 .wg-cap em{
   font-style:normal; font-size:10px; letter-spacing:.12em; color:rgba(147,160,154,.95);
 }
