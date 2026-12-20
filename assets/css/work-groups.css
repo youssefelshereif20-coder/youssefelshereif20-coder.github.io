@@ -119,6 +119,8 @@
   font-weight:500; font-size:11px; letter-spacing:0;
   unicode-bidi:isolate; direction:rtl;
 }
+/* a full Arabic title in a card caption */
+.wg-cap b bdi.ar-title{ font-size:12.5px; font-weight:500; letter-spacing:0; }
 /* a single Arabic letter has no ascender, so it needs more size and weight to sit
    level with the Latin caps next to it */
 .wg-cap b bdi.ar-solo{ font-size:15px; font-weight:600; letter-spacing:0; top:-.5px; position:relative; }
