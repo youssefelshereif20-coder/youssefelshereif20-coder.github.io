@@ -737,3 +737,6 @@ button{ font:inherit; color:inherit; }
 }
 .contact-links--primary .ct.is-pending .mono{ color:var(--dim); }
 .contact-links--more{ margin-top:20px; padding-top:22px; }
+
+/* the three channels, sitting under the About block */
+.about-channels{ margin-top:44px; }
