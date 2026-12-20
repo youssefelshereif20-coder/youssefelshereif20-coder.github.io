@@ -712,3 +712,28 @@ button{ font:inherit; color:inherit; }
 @media (prefers-reduced-motion: reduce){
   .media-link .play{ transition:none; }
 }
+
+/* ---------- contact channels: whatsapp, instagram, all the work ---------- */
+.contact-links--primary{
+  margin-top:44px; padding-top:0; border-top:0; gap:12px;
+}
+.contact-links--primary .ct{
+  display:inline-flex; align-items:center; gap:10px;
+  padding:13px 20px; border-radius:999px;
+  border:1px solid rgba(192,139,240,.34);
+  background:linear-gradient(123deg, rgba(142,36,64,.30) 0%, rgba(74,30,92,.36) 62%, rgba(192,139,240,.14) 100%);
+  color:var(--paper); font-size:14px; text-decoration:none;
+  transition:.3s var(--ease);
+}
+.contact-links--primary .ct .mono{
+  font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--a3);
+}
+.contact-links--primary a.ct:hover{
+  border-color:var(--a3); transform:translateY(-1px);
+  box-shadow:0 12px 34px rgba(142,36,64,.45);
+}
+.contact-links--primary .ct.is-pending{
+  border-style:dashed; border-color:var(--line); background:none; color:var(--dim);
+}
+.contact-links--primary .ct.is-pending .mono{ color:var(--dim); }
+.contact-links--more{ margin-top:20px; padding-top:22px; }
